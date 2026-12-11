@@ -1,0 +1,7 @@
+name = "gitasathi-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+NVIDIA_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+# Set ALLOWED_ORIGIN to your GitHub Pages origin after deployment.
