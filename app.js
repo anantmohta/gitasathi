@@ -1,150 +1,21 @@
-import { loadGitaDataset, findGitaVerse } from "./js/scripture.js";
-import { createAudioPlayer } from "./js/audio.js";
-import { registerServiceWorker } from "./js/pwa.js";
-
-const $ = (selector) => document.querySelector(selector);
-const scriptureSelect = $("#scripture-select");
-const chapterInput = $("#chapter-input");
-const verseInput = $("#verse-input");
-const findButton = $("#find-verse");
-const dataStatus = $("#data-status");
-const verseCard = $("#verse-card");
-const toast = $("#app-toast");
-const voiceStatus = $("#voice-status");
-
-let player;
-let currentVerse = null;
-let dataset = [];
-let toastTimer;
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
-}
-
-function updateConnectionStatus() {
-  const online = navigator.onLine;
-  $("#connection-status").textContent = online ? "ऑनलाइन" : "ऑफ़लाइन";
-  $("#connection-status").classList.toggle("is-offline", !online);
-}
-
-function setPlayerButtons(state) {
-  $("#pause-audio").disabled = state !== "speaking";
-  $("#resume-audio").disabled = state !== "paused";
-  $("#play-audio").disabled = state === "speaking" || state === "paused";
-  $("#replay-audio").disabled = !currentVerse || state === "loading";
-  voiceStatus.textContent = ({
-    idle: "आवाज़ तैयार है",
-    loading: "आवाज़ तैयार हो रही है…",
-    speaking: "श्लोक सुनाया जा रहा है…",
-    paused: "ऑडियो रुका हुआ है",
-    ended: "पाठ पूरा हुआ",
-    error: "आवाज़ उपलब्ध नहीं है"
-  })[state] || "आवाज़ तैयार है";
-}
-
-function updateVerseLimit() {
-  const chapter = Number(chapterInput.value);
-  const verses = dataset.filter((item) => item.chapter === chapter);
-  const maxVerse = verses.reduce((max, item) => Math.max(max, item.verse), 1);
-  verseInput.max = String(maxVerse);
-  $("#chapter-input").max = String(Math.max(...dataset.map((item) => item.chapter)));
-  $("#chapter-hint").textContent = verses.length
-    ? `इस अध्याय में ${verses.length} श्लोक हैं।`
-    : "इस अध्याय का डेटा उपलब्ध नहीं है।";
-}
-
-function showVerse(verse) {
-  currentVerse = verse;
-  player.stop();
-  $("#verse-heading").textContent = `अध्याय ${verse.chapter} · श्लोक ${verse.verse}`;
-  $("#sanskrit-text").textContent = verse.sanskrit.replace(/\\s*\\|\\s*/g, "\\n");
-  $("#hindi-text").textContent = verse.hindi || "इस श्लोक का हिन्दी अर्थ उपलब्ध नहीं है।";
-  $("#english-text").textContent = verse.english || "English meaning is not available for this verse.";
-  verseCard.hidden = false;
-  setPlayerButtons("idle");
-  verseCard.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-async function findSelectedVerse() {
-  const chapter = Number(chapterInput.value);
-  const verse = Number(verseInput.value);
-  const maxChapter = Math.max(...dataset.map((item) => item.chapter));
-  if (!Number.isInteger(chapter) || chapter < 1 || chapter > maxChapter) {
-    showToast(`अध्याय संख्या 1 से ${maxChapter} के बीच भरें।`);
-    chapterInput.focus();
-    return;
-  }
-  if (!Number.isInteger(verse) || verse < 1) {
-    showToast("कृपया सही श्लोक संख्या भरें।");
-    verseInput.focus();
-    return;
-  }
-  findButton.disabled = true;
-  findButton.textContent = "श्लोक खोजा जा रहा है…";
-  try {
-    const result = await findGitaVerse(chapter, verse);
-    if (!result) {
-      showToast("यह श्लोक इस अध्याय में नहीं मिला। अध्याय और श्लोक संख्या जाँचें।");
-      verseInput.focus();
-      return;
-    }
-    showVerse(result);
-  } catch (error) {
-    showToast(error.message || "श्लोक लोड नहीं हो पाया।");
-  } finally {
-    findButton.disabled = false;
-    findButton.textContent = "श्लोक दिखाएँ";
-  }
-}
-
-async function init() {
-  player = createAudioPlayer({
-    getRate: () => Number($("#speed-select").value),
-    onStateChange: setPlayerButtons,
-    onError: showToast
-  });
-
-  const savedRate = Number(localStorage.getItem("gitasathi-speech-rate"));
-  if ([0.5, 0.75, 1, 1.25].includes(savedRate)) {
-    $("#speed-select").value = String(savedRate);
-  }
-
-  findButton.disabled = true;
-  try {
-    dataset = await loadGitaDataset();
-    if (!dataset.length) throw new Error("श्लोकों का डेटा खाली है।");
-    dataStatus.textContent = `${dataset.length} श्लोक लोड हुए।`;
-    findButton.disabled = false;
-    updateVerseLimit();
-    chapterInput.addEventListener("input", updateVerseLimit);
-    await findSelectedVerse();
-  } catch (error) {
-    dataStatus.textContent = "श्लोकों का संग्रह लोड नहीं हो पाया। इंटरनेट जाँचें और पुनः प्रयास करें।";
-    showToast(error.message || "डेटासेट लोड नहीं हुआ।");
-    findButton.disabled = true;
-  }
-}
-
-findButton.addEventListener("click", findSelectedVerse);
-$("#play-audio").addEventListener("click", () => {
-  if (currentVerse) player.play(currentVerse.sanskrit);
-});
-$("#pause-audio").addEventListener("click", () => player.pause());
-$("#resume-audio").addEventListener("click", () => player.resume());
-$("#replay-audio").addEventListener("click", () => {
-  if (currentVerse) player.play(currentVerse.sanskrit);
-});
-$("#speed-select").addEventListener("change", (event) => {
-  const rate = Number(event.target.value);
-  localStorage.setItem("gitasathi-speech-rate", String(rate));
-  player.setRate(rate);
-});
-chapterInput.addEventListener("change", updateVerseLimit);
-window.addEventListener("online", updateConnectionStatus);
-window.addEventListener("offline", updateConnectionStatus);
-updateConnectionStatus();
-init();
-registerServiceWorker();
+import {loadGitaDataset,findGitaVerse} from "./js/scripture.js";
+import {createTTSPlayer,getTTSSettings,saveTTSSettings,fetchSanskritVoices} from "./js/tts.js";
+import {registerServiceWorker} from "./js/pwa.js";
+const $=s=>document.querySelector(s),chapterInput=$("#chapter-input"),verseInput=$("#verse-input"),findButton=$("#find-verse"),dataStatus=$("#data-status"),verseCard=$("#verse-card"),toast=$("#app-toast"),voiceStatus=$("#voice-status");
+let player,currentVerse=null,dataset=[],toastTimer;
+function showToast(m){toast.textContent=m;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,4500)}
+function updateConnectionStatus(){const on=navigator.onLine;$("#connection-status").textContent=on?"ऑनलाइन":"ऑफ़लाइन";$("#connection-status").classList.toggle("is-offline",!on)}
+function setPlayerButtons(s){$("#pause-audio").disabled=s!=="speaking";$("#resume-audio").disabled=s!=="paused";$("#play-audio").disabled=["speaking","paused","loading"].includes(s);$("#replay-audio").disabled=!currentVerse||s==="loading";voiceStatus.textContent=({idle:"आवाज़ तैयार है",loading:"AI आवाज़ तैयार हो रही है…",speaking:"श्लोक सुनाया जा रहा है…",paused:"ऑडियो रुका हुआ है",ended:"पाठ पूरा हुआ",error:"आवाज़ उपलब्ध नहीं है"})[s]||"आवाज़ तैयार है"}
+function updateVerseLimit(){const c=Number(chapterInput.value),v=dataset.filter(x=>x.chapter===c);verseInput.max=String(v.reduce((m,x)=>Math.max(m,x.verse),1));chapterInput.max=String(Math.max(...dataset.map(x=>x.chapter)));$("#chapter-hint").textContent=v.length?`इस अध्याय में ${v.length} श्लोक हैं।`:"इस अध्याय का डेटा उपलब्ध नहीं है।"}
+function showVerse(v){currentVerse=v;player.stop();$("#verse-heading").textContent=`अध्याय ${v.chapter} · श्लोक ${v.verse}`;$("#sanskrit-text").textContent=v.sanskrit.replace(/\s*\|\s*/g,"\n");$("#hindi-text").textContent=v.hindi||"इस श्लोक का हिन्दी अर्थ उपलब्ध नहीं है।";$("#english-text").textContent=v.english||"English meaning is not available for this verse.";verseCard.hidden=false;setPlayerButtons("idle");verseCard.scrollIntoView({behavior:"smooth",block:"start"})}
+async function findSelectedVerse(){const c=Number(chapterInput.value),v=Number(verseInput.value),max=Math.max(...dataset.map(x=>x.chapter));if(!Number.isInteger(c)||c<1||c>max){showToast(`अध्याय संख्या 1 से ${max} के बीच भरें।`);chapterInput.focus();return}if(!Number.isInteger(v)||v<1){showToast("कृपया सही श्लोक संख्या भरें।");verseInput.focus();return}findButton.disabled=true;findButton.textContent="श्लोक खोजा जा रहा है…";try{const result=await findGitaVerse(c,v);if(!result){showToast("यह श्लोक इस अध्याय में नहीं मिला।");return}showVerse(result)}catch(e){showToast(e.message||"श्लोक लोड नहीं हो पाया।")}finally{findButton.disabled=false;findButton.textContent="श्लोक दिखाएँ"}}
+function formSettings(){const old=getTTSSettings();return{serverUrl:$("#worker-url").value.trim(),apiKey:$("#api-key").value.trim()||old.apiKey,voiceId:$("#voice-select").value||old.voiceId}}
+function renderVoices(voices,selected){const s=$("#voice-select");s.replaceChildren();if(!voices.length){s.add(new Option("कोई Sanskrit voice उपलब्ध नहीं",""));return}for(const v of voices)s.add(new Option(v.name||v.voice_id,v.voice_id));s.value=voices.some(v=>v.voice_id===selected)?selected:voices[0].voice_id}
+async function loadVoices(){try{const voices=await fetchSanskritVoices();renderVoices(voices,getTTSSettings().voiceId);$("#settings-status").textContent=`${voices.length} Sanskrit voices मिलीं। आवाज़ चुनकर सेव करें।`}catch(e){$("#settings-status").textContent=e.message}}
+async function init(){player=createTTSPlayer({getRate:()=>Number($("#speed-select").value),getVoiceId:()=>getTTSSettings().voiceId,onStateChange:setPlayerButtons,onError:showToast});const rate=Number(localStorage.getItem("gitasathi-speech-rate"));if([.5,.75,1,1.25].includes(rate))$("#speed-select").value=String(rate);const cfg=getTTSSettings();$("#worker-url").value=cfg.serverUrl;$("#api-key").value=cfg.apiKey;findButton.disabled=true;try{dataset=await loadGitaDataset();if(!dataset.length)throw Error("श्लोकों का डेटा खाली है।");dataStatus.textContent=`${dataset.length} श्लोक लोड हुए।`;findButton.disabled=false;updateVerseLimit();chapterInput.addEventListener("input",updateVerseLimit);await findSelectedVerse()}catch(e){dataStatus.textContent="श्लोकों का संग्रह लोड नहीं हो पाया।";showToast(e.message)}if(cfg.serverUrl)loadVoices()}
+findButton.addEventListener("click",findSelectedVerse);$("#play-audio").addEventListener("click",()=>currentVerse&&player.play(currentVerse.sanskrit));$("#pause-audio").addEventListener("click",()=>player.pause());$("#resume-audio").addEventListener("click",()=>player.resume());$("#replay-audio").addEventListener("click",()=>currentVerse&&player.replay());
+$("#speed-select").addEventListener("change",e=>{localStorage.setItem("gitasathi-speech-rate",e.target.value);player.setRate(Number(e.target.value))});
+$("#save-settings").addEventListener("click",()=>{try{saveTTSSettings(formSettings());$("#settings-status").textContent="सेटिंग सेव हुई। Sanskrit voices लोड हो रही हैं…";loadVoices()}catch(e){$("#settings-status").textContent=e.message}});
+$("#test-connection").addEventListener("click",async()=>{try{const f=formSettings();if(!f.serverUrl)throw Error("पहले TTS server URL भरें।");saveTTSSettings(f);const r=await fetch(f.serverUrl+"/health");if(!r.ok)throw Error("Worker से संपर्क नहीं हुआ।");await loadVoices()}catch(e){$("#settings-status").textContent=e.message}});
+$("#toggle-key").addEventListener("click",()=>{const i=$("#api-key"),show=i.type==="password";i.type=show?"text":"password";$("#toggle-key").textContent=show?"छिपाएँ":"दिखाएँ"});
+chapterInput.addEventListener("change",updateVerseLimit);window.addEventListener("online",updateConnectionStatus);window.addEventListener("offline",updateConnectionStatus);updateConnectionStatus();init();registerServiceWorker();
