@@ -1,7 +1,115 @@
-const K={url:"gitasathi-tts-url",key:"gitasathi-giggy-key",voice:"gitasathi-giggy-voice"};
-export function getTTSSettings(){return{serverUrl:(localStorage.getItem(K.url)||"").trim().replace(/\/$/,""),apiKey:localStorage.getItem(K.key)||"",voiceId:localStorage.getItem(K.voice)||""}}
-export function saveTTSSettings({serverUrl,apiKey,voiceId}){const u=String(serverUrl||"").trim().replace(/\/$/,"");if(u&&!/^https:\/\//i.test(u))throw Error("TTS server URL must use https://");localStorage.setItem(K.url,u);if(apiKey)localStorage.setItem(K.key,apiKey.trim());else localStorage.removeItem(K.key);if(voiceId)localStorage.setItem(K.voice,voiceId)}
-const auth=s=>s.apiKey?{"x-giggy-api-key":s.apiKey}:{};
-export async function fetchSanskritVoices(){const s=getTTSSettings();if(!s.serverUrl)throw Error("पहले TTS server URL भरें।");const r=await fetch(s.serverUrl+"/voices",{headers:auth(s)}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Voice list नहीं मिली।");return d.voices||[]}
-async function makeAudio(text,voiceId,speed){const s=getTTSSettings();if(!s.serverUrl)throw Error("TTS server URL सेट नहीं है।");if(!voiceId)throw Error("Sanskrit voice चुनें।");const r=await fetch(s.serverUrl+"/speak",{method:"POST",headers:{"Content-Type":"application/json",...auth(s)},body:JSON.stringify({text,voiceId,speed})});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||`TTS failed (HTTP ${r.status})`)}return r.blob()}
-export function createTTSPlayer({getRate,getVoiceId,onStateChange,onError}){let audio=null,url="",last="",state="idle",seq=0;const set=s=>{state=s;onStateChange?.(s)};function clear(){if(audio){audio.pause();audio.removeAttribute("src");audio.load();audio=null}if(url){URL.revokeObjectURL(url);url=""}}async function play(text){const id=++seq;last=text;clear();set("loading");try{const blob=await makeAudio(text,getVoiceId(),getRate());if(id!==seq)return;url=URL.createObjectURL(blob);audio=new Audio(url);audio.playbackRate=getRate();audio.onplay=()=>set("speaking");audio.onpause=()=>{if(audio&&!audio.ended)set("paused")};audio.onended=()=>set("ended");audio.onerror=()=>{set("error");onError?.("ऑडियो चल नहीं पाया।")};await audio.play()}catch(e){if(id===seq){set("error");onError?.(e.message)}}}return{play,pause:()=>audio?.pause(),resume:async()=>{if(audio?.paused)try{await audio.play()}catch(e){onError?.(e.message)}},stop:()=>{seq++;clear();set("idle")},setRate:r=>{if(audio)audio.playbackRate=r},replay:()=>last&&play(last),get state(){return state}}}
+const RATE_KEY = "gitasathi-speech-rate";
+const LANGUAGE = "sa-IN";
+
+function splitIntoChunks(text) {
+  return String(text || "").replace(/\s*\|\s*/g, " ").trim()
+    .match(/[^।॥.!?]+[।॥.!?]*/gu)?.map(part => part.trim()).filter(Boolean) || [];
+}
+
+function isSanskritVoice(voice) {
+  return /^sa(?:[-_]|$)/i.test(voice.lang || "");
+}
+
+export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
+  const synth = window.speechSynthesis;
+  let voice = null;
+  let chunks = [];
+  let index = 0;
+  let state = "idle";
+  let runId = 0;
+  let paused = false;
+
+  const setState = next => {
+    state = next;
+    onStateChange?.(next);
+  };
+
+  function refreshVoices() {
+    if (!synth) {
+      onVoiceStatus?.(false, "इस browser में device speech उपलब्ध नहीं है।");
+      return false;
+    }
+    const voices = synth.getVoices();
+    voice = voices.find(isSanskritVoice) || null;
+    onVoiceStatus?.(!!voice, voice
+      ? `डिवाइस की Sanskrit आवाज़ तैयार है: ${voice.name || LANGUAGE}`
+      : "Sanskrit voice browser को उपलब्ध नहीं हुई। Chrome और Android की Text-to-speech सेटिंग जाँचें।");
+    return !!voice;
+  }
+
+  function speakCurrent(id) {
+    if (id !== runId || paused) return;
+    if (index >= chunks.length) {
+      setState("ended");
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(chunks[index]);
+    utterance.lang = LANGUAGE;
+    utterance.voice = voice;
+    utterance.rate = Number(getRate()) || 0.75;
+    utterance.onstart = () => { if (id === runId && !paused) setState("speaking"); };
+    utterance.onend = () => {
+      if (id !== runId || paused) return;
+      index += 1;
+      speakCurrent(id);
+    };
+    utterance.onerror = event => {
+      if (id !== runId || paused || event.error === "canceled" || event.error === "interrupted") return;
+      setState("error");
+      onVoiceStatus?.(false, `आवाज़ चलाने में समस्या: ${event.error || "unknown"}`);
+    };
+    synth.speak(utterance);
+  }
+
+  function play(text) {
+    if (!refreshVoices()) {
+      setState("error");
+      return;
+    }
+    runId += 1;
+    synth.cancel();
+    chunks = splitIntoChunks(text);
+    index = 0;
+    paused = false;
+    if (!chunks.length) {
+      setState("error");
+      return;
+    }
+    setState("loading");
+    speakCurrent(runId);
+  }
+
+  function pause() {
+    if (state !== "speaking") return;
+    paused = true;
+    runId += 1;
+    synth.cancel();
+    setState("paused");
+  }
+
+  function resume() {
+    if (!paused || !chunks.length) return;
+    paused = false;
+    runId += 1;
+    speakCurrent(runId);
+  }
+
+  function stop() {
+    runId += 1;
+    paused = false;
+    synth?.cancel();
+    chunks = [];
+    index = 0;
+    setState("idle");
+  }
+
+  function replay() {
+    if (chunks.length) play(chunks.join(" "));
+  }
+
+  if (synth) {
+    synth.addEventListener("voiceschanged", refreshVoices);
+    refreshVoices();
+  }
+  return { play, pause, resume, stop, replay, refreshVoices, get state() { return state; } };
+}
