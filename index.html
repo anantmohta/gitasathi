@@ -1,1 +1,66 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f2e8"><meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><title>गीतासाथी | GitaSathi</title></head><body><main class="app-shell"><header class="topbar"><a class="brand" href="./"><span class="brand-mark">ॐ</span><span><strong>गीतासाथी</strong><small>GitaSathi</small></span></a><span class="offline-indicator" id="connection-status">ऑनलाइन</span></header><section class="welcome"><p class="eyebrow">आपका स्वागत है</p><h1>नमस्ते!</h1><p class="welcome-copy">अपना ग्रंथ और श्लोक चुनें। गीतासाथी उसे पढ़कर सुनाएगा।</p></section><section class="primary-card"><p class="eyebrow">श्लोक चुनें</p><h2>पाठ का विवरण</h2><label class="field-label" for="scripture-select">ग्रंथ</label><select id="scripture-select" class="field-control"><option value="bhagavad-gita">श्रीमद्भगवद्गीता</option><option value="bhagavata-purana" disabled>श्रीमद्भागवत महापुराण — अभी उपलब्ध नहीं</option></select><div class="number-grid"><div><label class="field-label" for="chapter-input">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="18" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div><div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="78" value="1" required></div></div><button class="primary-button" id="find-verse" type="button">श्लोक दिखाएँ</button><p class="availability-note" id="data-status" role="status">श्लोकों का संग्रह लोड हो रहा है…</p></section><section class="verse-card" id="verse-card" hidden><div class="verse-topline"><div><p class="eyebrow">आपका चुना हुआ श्लोक</p><h2 id="verse-heading"></h2></div><span class="verse-tag">संस्कृत</span></div><p class="sanskrit-text" id="sanskrit-text" lang="sa"></p><div class="translation-block"><p class="translation-label">हिन्दी अर्थ</p><p id="hindi-text" lang="hi"></p></div><div class="translation-block"><p class="translation-label">English meaning</p><p id="english-text" lang="en"></p></div><div class="player"><div class="player-heading"><div><p class="eyebrow">श्रवण</p><h3>श्लोक सुनें</h3></div><span class="voice-status" id="voice-status" role="status">आवाज़ तैयार है</span></div><div class="playback-buttons"><button class="play-button" id="play-audio" type="button">▶ सुनें</button><button class="control-button" id="pause-audio" type="button" disabled>रोकें</button><button class="control-button" id="resume-audio" type="button" disabled>जारी रखें</button><button class="control-button" id="replay-audio" type="button">फिर सुनें</button></div><label class="field-label speed-label" for="speed-select">बोलने की गति</label><select class="field-control speed-control" id="speed-select"><option value="0.5">0.5× — बहुत धीमी</option><option value="0.75" selected>0.75× — धीमी</option><option value="1">1× — सामान्य</option><option value="1.25">1.25× — तेज़</option></select><p class="availability-note" id="voice-note">उच्चारण Giggy Sanskrit AI voice से आवाज़ तैयार होगी।</p></div></section><section class="content-section"><div class="section-heading"><p class="eyebrow">सहायता</p><h2>कैसे उपयोग करें</h2></div><div class="help-card"><p>1. ग्रंथ चुनें।</p><p>2. अध्याय और श्लोक संख्या भरें।</p><p>3. “श्लोक दिखाएँ” दबाएँ।</p><p>4. “सुनें” दबाकर श्लोक सुनें। गति कभी भी बदल सकते हैं।</p></div></section><section class="content-section settings-section"><div class="section-heading"><p class="eyebrow">आवाज़ सेटिंग</p><h2>AI Text-to-Speech</h2></div><div class="settings-card"><p class="settings-description">Giggy Sanskrit AI voice सेट करें। बेहतर सुरक्षा के लिए API key Cloudflare Worker secret में रखें; नीचे का key field वैकल्पिक है।</p><label class="field-label" for="worker-url">TTS server URL</label><input class="field-control" id="worker-url" type="url" placeholder="https://your-worker.workers.dev"><label class="field-label" for="api-key">Giggy API key</label><div class="key-input-row"><input class="field-control" id="api-key" type="password" placeholder="giggy_sk_…" autocomplete="off"><button class="control-button" id="toggle-key" type="button">दिखाएँ</button></div><p class="availability-note">यदि यहाँ key डालते हैं, तो यह इसी browser के local storage में रहेगी। Shared device पर ऐसा न करें।</p><label class="field-label" for="voice-select">Sanskrit voice</label><select class="field-control" id="voice-select"><option value="">पहले server सेट करें</option></select><div class="settings-actions"><button class="primary-button settings-save" id="save-settings" type="button">सेटिंग सेव करें</button><button class="control-button" id="test-connection" type="button">कनेक्शन जाँचें</button></div><p class="availability-note" id="settings-status" role="status">TTS अभी कॉन्फ़िगर नहीं है।</p></div></section><footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer></main><div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div><script type="module" src="./app.js"></script></body></html>
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>गीतासाथी | GitaSathi</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">ॐ</span><span><strong>गीतासाथी</strong><small>GitaSathi</small></span></a>
+      <span class="offline-indicator" id="connection-status">ऑनलाइन</span>
+    </header>
+    <section class="welcome">
+      <p class="eyebrow">आपका स्वागत है</p><h1>नमस्ते!</h1>
+      <p class="welcome-copy">अपना ग्रंथ और श्लोक चुनें। गीतासाथी उसे पढ़कर सुनाएगा।</p>
+    </section>
+    <section class="primary-card">
+      <p class="eyebrow">श्लोक चुनें</p><h2>पाठ का विवरण</h2>
+      <label class="field-label" for="scripture-select">ग्रंथ</label>
+      <select id="scripture-select" class="field-control">
+        <option value="bhagavad-gita">श्रीमद्भगवद्गीता</option>
+        <option value="bhagavata-purana" disabled>श्रीमद्भागवत महापुराण — अभी उपलब्ध नहीं</option>
+      </select>
+      <div class="number-grid">
+        <div><label class="field-label" for="chapter-input">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="18" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
+        <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="78" value="1" required></div>
+      </div>
+      <button class="primary-button" id="find-verse" type="button">श्लोक दिखाएँ</button>
+      <p class="availability-note" id="data-status" role="status">श्लोकों का संग्रह लोड हो रहा है…</p>
+    </section>
+    <section class="verse-card" id="verse-card" hidden>
+      <div class="verse-topline"><div><p class="eyebrow">आपका चुना हुआ श्लोक</p><h2 id="verse-heading"></h2></div><span class="verse-tag">संस्कृत</span></div>
+      <p class="sanskrit-text" id="sanskrit-text" lang="sa"></p>
+      <div class="translation-block"><p class="translation-label">हिन्दी अर्थ</p><p id="hindi-text" lang="hi"></p></div>
+      <div class="translation-block"><p class="translation-label">English meaning</p><p id="english-text" lang="en"></p></div>
+      <div class="player">
+        <div class="player-heading"><div><p class="eyebrow">श्रवण</p><h3>श्लोक सुनें</h3></div><span class="voice-status" id="voice-status" role="status">आवाज़ जाँची जा रही है…</span></div>
+        <div class="playback-buttons">
+          <button class="play-button" id="play-audio" type="button" disabled>▶ सुनें</button>
+          <button class="control-button" id="pause-audio" type="button" disabled>रोकें</button>
+          <button class="control-button" id="resume-audio" type="button" disabled>जारी रखें</button>
+          <button class="control-button" id="replay-audio" type="button" disabled>फिर सुनें</button>
+        </div>
+        <label class="field-label speed-label" for="speed-select">बोलने की गति</label>
+        <select class="field-control speed-control" id="speed-select">
+          <option value="0.5">0.5× — बहुत धीमी</option><option value="0.75" selected>0.75× — धीमी</option><option value="1">1× — सामान्य</option><option value="1.25">1.25× — तेज़</option>
+        </select>
+        <p class="availability-note" id="voice-note">फोन की installed Sanskrit voice इस्तेमाल होगी।</p>
+      </div>
+    </section>
+    <section class="content-section">
+      <div class="section-heading"><p class="eyebrow">सहायता</p><h2>कैसे उपयोग करें</h2></div>
+      <div class="help-card"><p>1. ग्रंथ चुनें।</p><p>2. अध्याय और श्लोक संख्या भरें।</p><p>3. “श्लोक दिखाएँ” दबाएँ।</p><p>4. “सुनें” दबाकर श्लोक सुनें। गति कभी भी बदल सकते हैं।</p></div>
+    </section>
+    <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
+  </main>
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
