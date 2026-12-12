@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=11">
+  <link rel="stylesheet" href="./style.css?v=12">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -58,6 +58,10 @@
         </select>
         <p class="availability-note" id="voice-note">फोन की installed Sanskrit voice इस्तेमाल होगी।</p>
         <button class="control-button" id="refresh-voice" type="button">आवाज़ फिर जाँचें</button>
+        <div id="voice-diagnostics-tools" class="voice-diagnostics-tools" hidden>
+          <button class="control-button" id="run-voice-diagnostics" type="button">डिवाइस और आवाज़ जाँचें</button>
+          <pre id="voice-diagnostics-result" class="voice-diagnostics-result" role="status" aria-live="polite" hidden></pre>
+        </div>
       </div>
     </section>
     <section class="content-section">
@@ -67,6 +71,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=11"></script>
+  <script type="module" src="./app.js?v=12"></script>
 </body>
 </html>
