@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=10";
-import { createTTSPlayer } from "./js/tts.js?v=10";
-import { registerServiceWorker } from "./js/pwa.js?v=10";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=11";
+import { createTTSPlayer } from "./js/tts.js?v=11";
+import { registerServiceWorker } from "./js/pwa.js?v=11";
 
 const $ = selector => document.querySelector(selector);
 const scriptureSelect = $("#scripture-select");
@@ -202,6 +202,7 @@ skandhaInput.addEventListener("change", () => {
 chapterInput.addEventListener("input", updateVerseLimit);
 chapterInput.addEventListener("change", updateVerseLimit);
 $("#play-audio").addEventListener("click", () => currentVerse && player.play(currentVerse.sanskrit));
+$("#refresh-voice").addEventListener("click", () => player.refreshVoices());
 $("#pause-audio").addEventListener("click", () => player.pause());
 $("#resume-audio").addEventListener("click", () => player.resume());
 $("#replay-audio").addEventListener("click", () => currentVerse && player.replay());
