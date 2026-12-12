@@ -1,8 +1,8 @@
-const CACHE_NAME = "gitasathi-reader-v8";
+const CACHE_NAME = "gitasathi-reader-v9";
 const APP_SHELL = [
-  "./", "./index.html", "./style.css", "./app.js", "./manifest.json",
-  "./service-worker.js", "./js/pwa.js", "./js/scripture.js",
-  "./js/tts.js", "./Bhagavata_Purana_Volume_1_Checked.csv",
+  "./", "./index.html", "./style.css?v=9", "./app.js?v=9", "./manifest.json",
+  "./service-worker.js", "./js/pwa.js?v=9", "./js/scripture.js?v=9",
+  "./js/tts.js?v=9", "./Bhagavata_Purana_Volume_1_Checked.csv",
   "./Bhagavata_Purana_Volume_2_Checked.csv"
 ];
 
