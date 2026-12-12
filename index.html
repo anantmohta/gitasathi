@@ -37,7 +37,7 @@
         <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="" disabled required></div>
       </div>
       <button class="primary-button" id="find-verse" type="button" disabled>श्लोक दिखाएँ</button>
-    <div class="player">
+      <div class="player">
         <div class="player-heading"><div><p class="eyebrow">श्रवण</p><h3>श्लोक सुनें</h3></div><span class="voice-status" id="voice-status" role="status">आवाज़ जाँची जा रही है…</span></div>
         <div class="playback-buttons">
           <button class="play-button" id="play-audio" type="button" disabled>▶ सुनें</button>
@@ -53,10 +53,11 @@
         <div class="voice-tools-row">
           <button class="control-button" id="refresh-voice" type="button">आवाज़ फिर जाँचें</button>
           <div id="voice-diagnostics-tools" class="voice-diagnostics-tools" hidden>
-          <button class="control-button" id="run-voice-diagnostics" type="button">डिवाइस और आवाज़ जाँचें</button>
-          <pre id="voice-diagnostics-result" class="voice-diagnostics-result" role="status" aria-live="polite" hidden></pre>
+            <button class="control-button" id="run-voice-diagnostics" type="button">डिवाइस और आवाज़ जाँचें</button>
+            <pre id="voice-diagnostics-result" class="voice-diagnostics-result" role="status" aria-live="polite" hidden></pre>
+          </div>
         </div>
-      </di
+      </div>
       <p class="availability-note" id="data-status" role="status">पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।</p>
     </section>
     <section class="verse-card" id="verse-card" hidden>
