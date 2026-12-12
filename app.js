@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=13";
-import { createTTSPlayer } from "./js/tts.js?v=13";
-import { registerServiceWorker } from "./js/pwa.js?v=13";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=14";
+import { createTTSPlayer } from "./js/tts.js?v=14";
+import { registerServiceWorker } from "./js/pwa.js?v=14";
 
 const $ = selector => document.querySelector(selector);
 const scriptureButtons = [...document.querySelectorAll("[data-scripture]")];
@@ -17,7 +17,7 @@ const voiceNote = $("#voice-note");
 let player;
 let currentVerse = null;
 let dataset = [];
-let currentScripture = "bhagavad-gita";
+let currentScripture = null;
 let loadGeneration = 0;
 let toastTimer;
 let hasSanskritVoice = false;
@@ -151,6 +151,10 @@ function showVerse(verse) {
 
 async function findSelectedVerse() {
   const scriptureAtStart = currentScripture;
+  if (!scriptureAtStart) {
+    showToast("कृपया पहले एक ग्रंथ चुनें।");
+    return;
+  }
   const chapter = Number(chapterInput.value);
   const verse = Number(verseInput.value);
   const skandha = Number(skandhaInput.value);
@@ -190,9 +194,15 @@ async function findSelectedVerse() {
 
 async function loadSelectedScripture() {
   const generation = ++loadGeneration;
-  currentScripture = currentScripture;
+  if (!currentScripture) return;
   clearDisplayedVerse();
   dataset = [];
+  chapterInput.value = "";
+  verseInput.value = "";
+  skandhaInput.value = "";
+  chapterInput.disabled = true;
+  verseInput.disabled = true;
+  skandhaInput.disabled = true;
   findButton.disabled = true;
 
   const isBhagavata = currentScripture === "bhagavata-purana";
@@ -215,9 +225,9 @@ async function loadSelectedScripture() {
     dataStatus.textContent = isBhagavata
       ? `${dataset.length.toLocaleString("en-IN")} भागवत श्लोक लोड हुए · स्कन्ध 1–12`
       : `${dataset.length} भगवद्गीता श्लोक लोड हुए।`;
-    chapterInput.value = "1";
-    verseInput.value = "1";
-    if (isBhagavata) skandhaInput.value = "1";
+    chapterInput.disabled = false;
+    verseInput.disabled = false;
+    skandhaInput.disabled = !isBhagavata;
     updateVerseLimit();
     findButton.disabled = false;
   } catch (error) {
@@ -238,8 +248,13 @@ async function init() {
   });
   const savedRate = Number(localStorage.getItem("gitasathi-speech-rate"));
   if ([0.5, 0.7, 0.75, 1, 1.25].includes(savedRate)) $("#speed-select").value = String(savedRate);
-  await loadSelectedScripture();
-  if (dataset.length) await findSelectedVerse();
+  dataStatus.textContent = "पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।";
+  chapterInput.disabled = true;
+  verseInput.disabled = true;
+  skandhaInput.disabled = true;
+  findButton.disabled = true;
+  $("#scripture-description").textContent = "";
+  $("#bhagavata-fields").hidden = true;
   player.refreshVoices();
 }
 
@@ -254,7 +269,6 @@ scriptureButtons.forEach(button => button.addEventListener("click", async () => 
     item.setAttribute("aria-pressed", String(selected));
   });
   await loadSelectedScripture();
-  if (dataset.length) await findSelectedVerse();
 }));
 skandhaInput.addEventListener("change", () => {
   chapterInput.value = "1";
