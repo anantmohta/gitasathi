@@ -25,11 +25,15 @@
       <label class="field-label" for="scripture-select">ग्रंथ</label>
       <select id="scripture-select" class="field-control">
         <option value="bhagavad-gita">श्रीमद्भगवद्गीता</option>
-        <option value="bhagavata-purana" disabled>श्रीमद्भागवत महापुराण — अभी उपलब्ध नहीं</option>
+        <option value="bhagavata-purana">श्रीमद्भागवत महापुराण</option>
       </select>
+      <div id="bhagavata-fields" hidden>
+        <label class="field-label" for="skandha-input">स्कन्ध संख्या (1–12)</label>
+        <input class="field-control" id="skandha-input" type="number" inputmode="numeric" min="1" max="12" value="1" required>
+      </div>
       <div class="number-grid">
-        <div><label class="field-label" for="chapter-input">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="18" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
-        <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="78" value="1" required></div>
+        <div><label class="field-label" for="chapter-input">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="30" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
+        <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="1" required></div>
       </div>
       <button class="primary-button" id="find-verse" type="button">श्लोक दिखाएँ</button>
       <p class="availability-note" id="data-status" role="status">श्लोकों का संग्रह लोड हो रहा है…</p>
