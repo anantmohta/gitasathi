@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="stylesheet" href="./style.css?v=14">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -24,20 +24,20 @@
       <p class="eyebrow">श्लोक चुनें</p><h2>पाठ का विवरण</h2>
       <span class="field-label" id="scripture-choice-label">ग्रंथ चुनें</span>
       <div class="scripture-buttons" role="group" aria-labelledby="scripture-choice-label">
-        <button class="scripture-button is-selected" id="select-bhagavad-gita" type="button" data-scripture="bhagavad-gita" aria-pressed="true">श्रीमद्भगवद्गीता</button>
+        <button class="scripture-button" id="select-bhagavad-gita" type="button" data-scripture="bhagavad-gita" aria-pressed="false">श्रीमद्भगवद्गीता</button>
         <button class="scripture-button" id="select-bhagavata-purana" type="button" data-scripture="bhagavata-purana" aria-pressed="false">श्रीमद्भागवत महापुराण</button>
       </div>
-      <p id="scripture-description" class="availability-note" aria-live="polite">श्रीमद्भगवद्गीता: अध्याय और श्लोक चुनें।</p>
+      <p id="scripture-description" class="availability-note" aria-live="polite"></p>
       <div id="bhagavata-fields" hidden>
         <label class="field-label" for="skandha-input">स्कन्ध संख्या (1–12)</label>
-        <input class="field-control" id="skandha-input" type="number" inputmode="numeric" min="1" max="12" value="1" required>
+        <input class="field-control" id="skandha-input" type="number" inputmode="numeric" min="1" max="12" value="" disabled required>
       </div>
       <div class="number-grid">
-        <div><label class="field-label" for="chapter-input" id="chapter-label">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="30" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
-        <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="1" required></div>
+        <div><label class="field-label" for="chapter-input" id="chapter-label">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="30" value="" disabled required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
+        <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="" disabled required></div>
       </div>
-      <button class="primary-button" id="find-verse" type="button">श्लोक दिखाएँ</button>
-      <p class="availability-note" id="data-status" role="status">श्लोकों का संग्रह लोड हो रहा है…</p>
+      <button class="primary-button" id="find-verse" type="button" disabled>श्लोक दिखाएँ</button>
+      <p class="availability-note" id="data-status" role="status">पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।</p>
     </section>
     <section class="verse-card" id="verse-card" hidden>
       <div class="verse-topline"><div><p class="eyebrow">आपका चुना हुआ श्लोक</p><h2 id="verse-heading"></h2></div><span class="verse-tag">संस्कृत</span></div>
@@ -71,6 +71,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=13"></script>
+  <script type="module" src="./app.js?v=14"></script>
 </body>
 </html>
