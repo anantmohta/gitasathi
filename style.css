@@ -3,3 +3,9 @@
 [hidden]{display:none!important}
 
 .voice-diagnostics-tools{margin-top:12px}.voice-diagnostics-result{max-height:280px;overflow:auto;margin:10px 0 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f8f3e9;color:var(--ink);font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.scripture-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scripture-button{min-height:58px;padding:10px 12px;border:1px solid #d9c8b2;border-radius:13px;background:#fffdf8;color:var(--ink);font:inherit;font-size:14px;font-weight:700;line-height:1.5;cursor:pointer}
+.scripture-button.is-selected{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 2px rgba(169,95,37,.13)}
+.scripture-button:focus-visible{outline:3px solid rgba(169,95,37,.35);outline-offset:2px}
+@media(max-width:390px){.scripture-buttons{grid-template-columns:1fr}}
