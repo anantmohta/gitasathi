@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -37,14 +37,7 @@
         <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="" disabled required></div>
       </div>
       <button class="primary-button" id="find-verse" type="button" disabled>श्लोक दिखाएँ</button>
-      <p class="availability-note" id="data-status" role="status">पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।</p>
-    </section>
-    <section class="verse-card" id="verse-card" hidden>
-      <div class="verse-topline"><div><p class="eyebrow">आपका चुना हुआ श्लोक</p><h2 id="verse-heading"></h2></div><span class="verse-tag">संस्कृत</span></div>
-      <p class="sanskrit-text" id="sanskrit-text" lang="sa"></p>
-      <div class="translation-block"><p class="translation-label">हिन्दी अर्थ</p><p id="hindi-text" lang="hi"></p></div>
-      <div class="translation-block"><p class="translation-label">English meaning</p><p id="english-text" lang="en"></p></div>
-      <div class="player">
+    <div class="player">
         <div class="player-heading"><div><p class="eyebrow">श्रवण</p><h3>श्लोक सुनें</h3></div><span class="voice-status" id="voice-status" role="status">आवाज़ जाँची जा रही है…</span></div>
         <div class="playback-buttons">
           <button class="play-button" id="play-audio" type="button" disabled>▶ सुनें</button>
@@ -57,12 +50,21 @@
           <option value="0.5">50% — बहुत धीमी</option><option value="0.7" selected>70% — धीमी</option><option value="0.75">75% — धीमी</option><option value="1">100% — सामान्य</option><option value="1.25">125% — तेज़</option>
         </select>
         <p class="availability-note" id="voice-note">फोन की installed Sanskrit voice इस्तेमाल होगी।</p>
-        <button class="control-button" id="refresh-voice" type="button">आवाज़ फिर जाँचें</button>
-        <div id="voice-diagnostics-tools" class="voice-diagnostics-tools" hidden>
+        <div class="voice-tools-row">
+          <button class="control-button" id="refresh-voice" type="button">आवाज़ फिर जाँचें</button>
+          <div id="voice-diagnostics-tools" class="voice-diagnostics-tools" hidden>
           <button class="control-button" id="run-voice-diagnostics" type="button">डिवाइस और आवाज़ जाँचें</button>
           <pre id="voice-diagnostics-result" class="voice-diagnostics-result" role="status" aria-live="polite" hidden></pre>
         </div>
-      </div>
+      </di
+      <p class="availability-note" id="data-status" role="status">पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।</p>
+    </section>
+    <section class="verse-card" id="verse-card" hidden>
+      <div class="verse-topline"><div><p class="eyebrow">आपका चुना हुआ श्लोक</p><h2 id="verse-heading"></h2></div><span class="verse-tag">संस्कृत</span></div>
+      <p class="sanskrit-text" id="sanskrit-text" lang="sa"></p>
+      <div class="translation-block"><p class="translation-label">हिन्दी अर्थ</p><p id="hindi-text" lang="hi"></p></div>
+      <div class="translation-block"><p class="translation-label">English meaning</p><p id="english-text" lang="en"></p></div>
+v>
     </section>
     <section class="content-section">
       <div class="section-heading"><p class="eyebrow">सहायता</p><h2>कैसे उपयोग करें</h2></div>
@@ -71,6 +73,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=14"></script>
+  <script type="module" src="./app.js?v=15"></script>
 </body>
 </html>
