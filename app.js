@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=11";
-import { createTTSPlayer } from "./js/tts.js?v=11";
-import { registerServiceWorker } from "./js/pwa.js?v=11";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=12";
+import { createTTSPlayer } from "./js/tts.js?v=12";
+import { registerServiceWorker } from "./js/pwa.js?v=12";
 
 const $ = selector => document.querySelector(selector);
 const scriptureSelect = $("#scripture-select");
@@ -29,6 +29,58 @@ function showToast(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
 }
 
+function getDeviceProfile() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.platform || "";
+  const isAndroid = /Android/i.test(ua);
+  const isIPad = /iPad/i.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const browser = /EdgA?\\//i.test(ua) || /EdgiOS/i.test(ua) ? "Microsoft Edge"
+    : /CriOS|Chrome\\//i.test(ua) ? "Google Chrome"
+      : /Safari/i.test(ua) ? "Safari" : "Unknown browser";
+  const operatingSystem = isAndroid ? "Android" : isIPad ? "iPadOS"
+    : /Windows NT 10/i.test(ua) ? "Windows 11/10"
+      : /Mac OS X/i.test(ua) || platform.includes("Mac") ? "macOS" : "Unknown operating system";
+  return { isAndroid, browser, operatingSystem };
+}
+
+async function runVoiceDiagnostics() {
+  const output = $("#voice-diagnostics-result");
+  const button = $("#run-voice-diagnostics");
+  const profile = getDeviceProfile();
+  output.hidden = false;
+  output.textContent = "आवाज़ों की सूची जाँची जा रही है…";
+  button.disabled = true;
+  try {
+    const supported = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+    if (!supported) {
+      output.textContent = ["डिवाइस: " + profile.operatingSystem, "ब्राउज़र: " + profile.browser, "Speech Synthesis API: उपलब्ध नहीं", "नतीजा: native voice playback उपलब्ध नहीं है।"].join("\\n");
+      return;
+    }
+    let voices = window.speechSynthesis.getVoices();
+    for (let attempt = 0; voices.length === 0 && attempt < 20; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 150));
+      voices = window.speechSynthesis.getVoices();
+    }
+    const sanskritVoices = voices.filter(item => /^sa(?:[-_]|$)/i.test(item.lang || ""));
+    const lines = [
+      "डिवाइस: " + profile.operatingSystem,
+      "ब्राउज़र: " + profile.browser,
+      "Speech Synthesis API: उपलब्ध",
+      "Secure context: " + (window.isSecureContext ? "हाँ" : "नहीं"),
+      "कुल voices: " + voices.length,
+      "Sanskrit voices: " + sanskritVoices.length,
+      sanskritVoices.length ? "नतीजा: Sanskrit voice मिली। अब श्लोक चलाकर pronunciation जाँचें।" : voices.length ? "नतीजा: voices मिलीं, लेकिन Sanskrit voice नहीं मिली।" : "नतीजा: Browser की voice list खाली है।",
+      "",
+      "उपलब्ध voices:"
+    ];
+    lines.push(...(voices.length ? voices.map(item => "• " + (item.name || "Unnamed") + " — " + (item.lang || "language unknown") + (item.default ? " (default)" : "")) : ["कोई voice सूचीबद्ध नहीं हुई।"]));
+    output.textContent = lines.join("\\n");
+  } catch (error) {
+    output.textContent = "Voice check failed: " + (error && error.message ? error.message : error);
+  } finally {
+    button.disabled = false;
+  }
+}
 function updateConnectionStatus() {
   const online = navigator.onLine;
   $("#connection-status").textContent = online ? "ऑनलाइन" : "ऑफ़लाइन";
@@ -176,6 +228,9 @@ async function loadSelectedScripture() {
 }
 
 async function init() {
+  const deviceProfile = getDeviceProfile();
+  // Keep Android's existing voice experience unchanged; diagnostics target other platforms.
+  $("#voice-diagnostics-tools").hidden = deviceProfile.isAndroid;
   player = createTTSPlayer({
     getRate: () => Number($("#speed-select").value),
     onStateChange: setPlayerButtons,
@@ -203,6 +258,7 @@ chapterInput.addEventListener("input", updateVerseLimit);
 chapterInput.addEventListener("change", updateVerseLimit);
 $("#play-audio").addEventListener("click", () => currentVerse && player.play(currentVerse.sanskrit));
 $("#refresh-voice").addEventListener("click", () => player.refreshVoices());
+$("#run-voice-diagnostics").addEventListener("click", runVoiceDiagnostics);
 $("#pause-audio").addEventListener("click", () => player.pause());
 $("#resume-audio").addEventListener("click", () => player.resume());
 $("#replay-audio").addEventListener("click", () => currentVerse && player.replay());
