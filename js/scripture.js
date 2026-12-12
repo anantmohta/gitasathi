@@ -1,7 +1,7 @@
-const GITA_URL = "./geeta_dataset.csv";
+const GITA_URL = "./geeta_dataset.csv?v=10";
 const BHAGAVATA_URLS = {
-  volume1: "./Bhagavata_Purana_Volume_1_Checked.csv",
-  volume2: "./Bhagavata_Purana_Volume_2_Checked.csv"
+  volume1: "./Bhagavata_Purana_Volume_1_Checked.csv?v=10",
+  volume2: "./Bhagavata_Purana_Volume_2_Checked.csv?v=10"
 };
 let datasetPromises = new Map();
 async function parseCSV(text) {
@@ -38,7 +38,7 @@ async function decode(text,kind){
     const skandha=kind==="bhagavata"?Number(row[ki]):null;
     if(!Number.isInteger(chapter)||chapter<1||!Number.isInteger(verse)||verse<1||!sanskrit)return [];
     if(kind==="bhagavata"&&(!Number.isInteger(skandha)||skandha<1||skandha>12))return [];
-    return [{scripture:kind,skandha,chapter,verse,sanskrit,
+    return [{scripture:kind==="gita"?"bhagavad-gita":"bhagavata-purana",skandha,chapter,verse,sanskrit,
       hindi:idx.hindi===undefined?"":(row[idx.hindi]||"").trim(),
       english:idx.english===undefined?"":(row[idx.english]||"").trim(),
       transliteration:idx.transliteration===undefined?"":(row[idx.transliteration]||"").trim()}];
