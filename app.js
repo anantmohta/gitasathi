@@ -1,9 +1,9 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=12";
-import { createTTSPlayer } from "./js/tts.js?v=12";
-import { registerServiceWorker } from "./js/pwa.js?v=12";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=13";
+import { createTTSPlayer } from "./js/tts.js?v=13";
+import { registerServiceWorker } from "./js/pwa.js?v=13";
 
 const $ = selector => document.querySelector(selector);
-const scriptureSelect = $("#scripture-select");
+const scriptureButtons = [...document.querySelectorAll("[data-scripture]")];
 const chapterInput = $("#chapter-input");
 const verseInput = $("#verse-input");
 const skandhaInput = $("#skandha-input");
@@ -17,7 +17,7 @@ const voiceNote = $("#voice-note");
 let player;
 let currentVerse = null;
 let dataset = [];
-let currentScripture = scriptureSelect.value;
+let currentScripture = "bhagavad-gita";
 let loadGeneration = 0;
 let toastTimer;
 let hasSanskritVoice = false;
@@ -190,7 +190,7 @@ async function findSelectedVerse() {
 
 async function loadSelectedScripture() {
   const generation = ++loadGeneration;
-  currentScripture = scriptureSelect.value;
+  currentScripture = currentScripture;
   clearDisplayedVerse();
   dataset = [];
   findButton.disabled = true;
@@ -237,17 +237,25 @@ async function init() {
     onVoiceStatus: updateVoiceStatus
   });
   const savedRate = Number(localStorage.getItem("gitasathi-speech-rate"));
-  if ([0.5, 0.75, 1, 1.25].includes(savedRate)) $("#speed-select").value = String(savedRate);
+  if ([0.5, 0.7, 0.75, 1, 1.25].includes(savedRate)) $("#speed-select").value = String(savedRate);
   await loadSelectedScripture();
   if (dataset.length) await findSelectedVerse();
   player.refreshVoices();
 }
 
 findButton.addEventListener("click", findSelectedVerse);
-scriptureSelect.addEventListener("change", async () => {
+scriptureButtons.forEach(button => button.addEventListener("click", async () => {
+  const nextScripture = button.dataset.scripture;
+  if (nextScripture === currentScripture) return;
+  currentScripture = nextScripture;
+  scriptureButtons.forEach(item => {
+    const selected = item.dataset.scripture === currentScripture;
+    item.classList.toggle("is-selected", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
   await loadSelectedScripture();
   if (dataset.length) await findSelectedVerse();
-});
+}));
 skandhaInput.addEventListener("change", () => {
   chapterInput.value = "1";
   verseInput.value = "1";
