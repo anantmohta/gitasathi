@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./style.css?v=13">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -22,11 +22,11 @@
     </section>
     <section class="primary-card">
       <p class="eyebrow">श्लोक चुनें</p><h2>पाठ का विवरण</h2>
-      <label class="field-label" for="scripture-select">ग्रंथ</label>
-      <select id="scripture-select" class="field-control">
-        <option value="bhagavad-gita">श्रीमद्भगवद्गीता</option>
-        <option value="bhagavata-purana">श्रीमद्भागवत महापुराण</option>
-      </select>
+      <span class="field-label" id="scripture-choice-label">ग्रंथ चुनें</span>
+      <div class="scripture-buttons" role="group" aria-labelledby="scripture-choice-label">
+        <button class="scripture-button is-selected" id="select-bhagavad-gita" type="button" data-scripture="bhagavad-gita" aria-pressed="true">श्रीमद्भगवद्गीता</button>
+        <button class="scripture-button" id="select-bhagavata-purana" type="button" data-scripture="bhagavata-purana" aria-pressed="false">श्रीमद्भागवत महापुराण</button>
+      </div>
       <p id="scripture-description" class="availability-note" aria-live="polite">श्रीमद्भगवद्गीता: अध्याय और श्लोक चुनें।</p>
       <div id="bhagavata-fields" hidden>
         <label class="field-label" for="skandha-input">स्कन्ध संख्या (1–12)</label>
@@ -54,7 +54,7 @@
         </div>
         <label class="field-label speed-label" for="speed-select">बोलने की गति</label>
         <select class="field-control speed-control" id="speed-select">
-          <option value="0.5">0.5× — बहुत धीमी</option><option value="0.75" selected>0.75× — धीमी</option><option value="1">1× — सामान्य</option><option value="1.25">1.25× — तेज़</option>
+          <option value="0.5">50% — बहुत धीमी</option><option value="0.7" selected>70% — धीमी</option><option value="0.75">75% — धीमी</option><option value="1">100% — सामान्य</option><option value="1.25">125% — तेज़</option>
         </select>
         <p class="availability-note" id="voice-note">फोन की installed Sanskrit voice इस्तेमाल होगी।</p>
         <button class="control-button" id="refresh-voice" type="button">आवाज़ फिर जाँचें</button>
@@ -71,6 +71,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=12"></script>
+  <script type="module" src="./app.js?v=13"></script>
 </body>
 </html>
