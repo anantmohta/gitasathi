@@ -18,6 +18,8 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
   let state = "idle";
   let runId = 0;
   let paused = false;
+  let retryTimer = null;
+  let retryCount = 0;
 
   const setState = next => {
     state = next;
@@ -31,10 +33,24 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
     }
     const voices = synth.getVoices();
     voice = voices.find(isSanskritVoice) || null;
-    onVoiceStatus?.(!!voice, voice
-      ? `डिवाइस की Sanskrit आवाज़ तैयार है: ${voice.name || LANGUAGE}`
-      : "Sanskrit voice browser को उपलब्ध नहीं हुई। Chrome और Android की Text-to-speech सेटिंग जाँचें।");
-    return !!voice;
+    if (voice) {
+      retryCount = 0;
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = null;
+      onVoiceStatus?.(true, `डिवाइस की Sanskrit आवाज़ तैयार है: ${voice.name || LANGUAGE} (${voice.lang})`);
+      return true;
+    }
+    onVoiceStatus?.(false, voices.length
+      ? `Sanskrit voice अभी उपलब्ध नहीं है। Browser ने ${voices.length} दूसरी आवाज़ें दी हैं।`
+      : "Browser से voice list अभी खाली मिली है। कुछ सेकंड बाद फिर जाँच होगी…");
+    if (retryCount < 15 && !retryTimer) {
+      retryCount += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        refreshVoices();
+      }, 800);
+    }
+    return false;
   }
 
   function speakCurrent(id) {
@@ -109,6 +125,8 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
 
   if (synth) {
     synth.addEventListener("voiceschanged", refreshVoices);
+    window.addEventListener("focus", refreshVoices);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshVoices(); });
     refreshVoices();
   }
   return { play, pause, resume, stop, replay, refreshVoices, get state() { return state; } };
