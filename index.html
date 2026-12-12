@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=9">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -27,12 +27,13 @@
         <option value="bhagavad-gita">श्रीमद्भगवद्गीता</option>
         <option value="bhagavata-purana">श्रीमद्भागवत महापुराण</option>
       </select>
+      <p id="scripture-description" class="availability-note" aria-live="polite">श्रीमद्भगवद्गीता: अध्याय और श्लोक चुनें।</p>
       <div id="bhagavata-fields" hidden>
         <label class="field-label" for="skandha-input">स्कन्ध संख्या (1–12)</label>
         <input class="field-control" id="skandha-input" type="number" inputmode="numeric" min="1" max="12" value="1" required>
       </div>
       <div class="number-grid">
-        <div><label class="field-label" for="chapter-input">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="30" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
+        <div><label class="field-label" for="chapter-input" id="chapter-label">अध्याय संख्या</label><input class="field-control" id="chapter-input" type="number" inputmode="numeric" min="1" max="30" value="1" required><small class="availability-note" id="chapter-hint">अध्याय चुनें।</small></div>
         <div><label class="field-label" for="verse-input">श्लोक संख्या</label><input class="field-control" id="verse-input" type="number" inputmode="numeric" min="1" max="200" value="1" required></div>
       </div>
       <button class="primary-button" id="find-verse" type="button">श्लोक दिखाएँ</button>
@@ -65,6 +66,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>
