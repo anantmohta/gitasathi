@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=9";
-import { createTTSPlayer } from "./js/tts.js?v=9";
-import { registerServiceWorker } from "./js/pwa.js?v=9";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=10";
+import { createTTSPlayer } from "./js/tts.js?v=10";
+import { registerServiceWorker } from "./js/pwa.js?v=10";
 
 const $ = selector => document.querySelector(selector);
 const scriptureSelect = $("#scripture-select");
