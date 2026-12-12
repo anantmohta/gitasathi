@@ -1,8 +1,8 @@
-const CACHE_NAME = "gitasathi-reader-v12";
+const CACHE_NAME = "gitasathi-reader-v13";
 const APP_SHELL = [
-  "./", "./index.html", "./style.css?v=12", "./app.js?v=12", "./manifest.json",
-  "./service-worker.js", "./js/pwa.js?v=12", "./js/scripture.js?v=12",
-  "./js/tts.js?v=12"
+  "./", "./index.html", "./style.css?v=14", "./app.js?v=14", "./manifest.json",
+  "./service-worker.js", "./js/pwa.js?v=14", "./js/scripture.js?v=14",
+  "./js/tts.js?v=14"
 ];
 
 self.addEventListener("install", event => {
