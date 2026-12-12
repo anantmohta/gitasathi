@@ -2,10 +2,13 @@
 .settings-card{padding:19px;border:1px solid var(--line);border-radius:17px;background:var(--surface)}.settings-description{color:var(--muted);font-size:13px;line-height:1.8}.key-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.settings-save{min-height:52px;margin:0;font-size:14px}.settings-actions .control-button{min-height:52px;font-size:14px}.settings-section{margin-top:30px}
 [hidden]{display:none!important}
 
-.voice-diagnostics-tools{margin-top:12px}.voice-diagnostics-result{max-height:280px;overflow:auto;margin:10px 0 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f8f3e9;color:var(--ink);font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.voice-tools-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;align-items:start}.voice-tools-row>.control-button{width:100%;min-width:0;padding:8px 10px;font-size:13px}.voice-diagnostics-tools{margin-top:0;min-width:0}.voice-diagnostics-tools>.control-button{width:100%;min-width:0;padding:8px 10px;font-size:13px}.voice-diagnostics-result{max-height:280px;overflow:auto;margin:10px 0 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f8f3e9;color:var(--ink);font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 
 .scripture-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .scripture-button{min-height:58px;padding:10px 12px;border:1px solid #d9c8b2;border-radius:13px;background:#fffdf8;color:var(--ink);font:inherit;font-size:14px;font-weight:700;line-height:1.5;cursor:pointer}
 .scripture-button.is-selected{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 2px rgba(169,95,37,.13)}
 .scripture-button:focus-visible{outline:3px solid rgba(169,95,37,.35);outline-offset:2px}
 @media(max-width:390px){.scripture-buttons{grid-template-columns:1fr}}
+
+/* Playback panel sits directly below the verse lookup button. */
+.primary-card>.player{margin-top:16px}
