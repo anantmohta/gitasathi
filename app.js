@@ -34,8 +34,8 @@ function getDeviceProfile() {
   const platform = navigator.platform || "";
   const isAndroid = /Android/i.test(ua);
   const isIPad = /iPad/i.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const browser = /EdgA?\\//i.test(ua) || /EdgiOS/i.test(ua) ? "Microsoft Edge"
-    : /CriOS|Chrome\\//i.test(ua) ? "Google Chrome"
+  const browser = /EdgA?\//i.test(ua) || /EdgiOS/i.test(ua) ? "Microsoft Edge"
+    : /CriOS|Chrome\//i.test(ua) ? "Google Chrome"
       : /Safari/i.test(ua) ? "Safari" : "Unknown browser";
   const operatingSystem = isAndroid ? "Android" : isIPad ? "iPadOS"
     : /Windows NT 10/i.test(ua) ? "Windows 11/10"
@@ -53,7 +53,7 @@ async function runVoiceDiagnostics() {
   try {
     const supported = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
     if (!supported) {
-      output.textContent = ["डिवाइस: " + profile.operatingSystem, "ब्राउज़र: " + profile.browser, "Speech Synthesis API: उपलब्ध नहीं", "नतीजा: native voice playback उपलब्ध नहीं है।"].join("\\n");
+      output.textContent = ["डिवाइस: " + profile.operatingSystem, "ब्राउज़र: " + profile.browser, "Speech Synthesis API: उपलब्ध नहीं", "नतीजा: native voice playback उपलब्ध नहीं है।"].join("\n");
       return;
     }
     let voices = window.speechSynthesis.getVoices();
@@ -74,7 +74,7 @@ async function runVoiceDiagnostics() {
       "उपलब्ध voices:"
     ];
     lines.push(...(voices.length ? voices.map(item => "• " + (item.name || "Unnamed") + " — " + (item.lang || "language unknown") + (item.default ? " (default)" : "")) : ["कोई voice सूचीबद्ध नहीं हुई।"]));
-    output.textContent = lines.join("\\n");
+    output.textContent = lines.join("\n");
   } catch (error) {
     output.textContent = "Voice check failed: " + (error && error.message ? error.message : error);
   } finally {
