@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=14";
-import { createTTSPlayer } from "./js/tts.js?v=14";
-import { registerServiceWorker } from "./js/pwa.js?v=14";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=16";
+import { createTTSPlayer } from "./js/tts.js?v=16";
+import { registerServiceWorker } from "./js/pwa.js?v=16";
 
 const $ = selector => document.querySelector(selector);
 const scriptureButtons = [...document.querySelectorAll("[data-scripture]")];
@@ -81,6 +81,32 @@ async function runVoiceDiagnostics() {
     button.disabled = false;
   }
 }
+function closeMenu() {
+  $("#side-menu").hidden = true;
+  $("#drawer-backdrop").hidden = true;
+  $("#menu-toggle").setAttribute("aria-expanded", "false");
+}
+
+function openMenu() {
+  $("#side-menu").hidden = false;
+  $("#drawer-backdrop").hidden = false;
+  $("#menu-toggle").setAttribute("aria-expanded", "true");
+}
+
+function showAarti() {
+  closeMenu();
+  $("#reader-card").hidden = true;
+  verseCard.hidden = true;
+  $("#aarti-view").hidden = false;
+  $("#aarti-lyrics").textContent = "॥ श्रीमद्भगवद्गीता की आरती ॥\n(मौलिक रचना)\n\nजय गीता माता, जय ज्ञान-प्रदीपा।\nकृष्ण-वचन की धारा, मंगलमय समीपा॥\n\nजय गीता माता॥\n\nअर्जुन के संशय हरने, रण में राह दिखाई।\nकर्तव्य-पथ पर चलने की, अमर सीख समझाई॥\nजय गीता माता॥\n\nकर्म करो निष्काम भाव से, फल की आस मिटाओ।\nसमता, धीरज, सत्य-धर्म से, जीवन सफल बनाओ॥\nजय गीता माता॥\n\nज्ञान-ज्योति तुम जग में भरती, मोह-अँधेरा हरती।\nभक्ति, योग और कर्म-साधना, अंतर्मन में धरती॥\nजय गीता माता॥\n\nसुख-दुःख दोनों एक समान, यह संदेश सुनाती।\nमान-अपमान से ऊपर उठकर, शांति-पथ दिखलाती॥\nजय गीता माता॥\n\nआत्मा अजर-अमर है माता, यह बोध कराती।\nनश्वर तन के पार की सत्ता, हमको समझाती॥\nजय गीता माता॥\n\nक्रोध, लोभ और मोह मिटाकर, सद्बुद्धि हमें देना।\nसेवा, प्रेम और लोक-हित का, पावन भाव जगाना॥\nजय गीता माता॥\n\nहे गीता माता! कृपा करो, मन में दीप जलाओ।\nश्रीहरि के उपदेशों से, जीवन सफल बनाओ॥\nजय गीता माता॥\n\nजय गीता माता, जय ज्ञान-प्रदीपा।\nकृष्ण-वचन की धारा, मंगलमय समीपा॥\nजय गीता माता॥\n\n॥ श्रीकृष्णार्पणमस्तु ॥";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showReader() {
+  $("#aarti-view").hidden = true;
+  $("#reader-card").hidden = false;
+}
+
 function updateConnectionStatus() {
   const online = navigator.onLine;
   $("#connection-status").textContent = online ? "ऑनलाइन" : "ऑफ़लाइन";
@@ -258,6 +284,11 @@ async function init() {
   player.refreshVoices();
 }
 
+$("#menu-toggle").addEventListener("click", openMenu);
+$("#drawer-close").addEventListener("click", closeMenu);
+$("#drawer-backdrop").addEventListener("click", closeMenu);
+$("#open-aarti").addEventListener("click", showAarti);
+$("#back-to-reader").addEventListener("click", showReader);
 findButton.addEventListener("click", findSelectedVerse);
 scriptureButtons.forEach(button => button.addEventListener("click", async () => {
   const nextScripture = button.dataset.scripture;
