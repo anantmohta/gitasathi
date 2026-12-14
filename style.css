@@ -13,19 +13,14 @@
 /* Playback panel sits directly below the verse lookup button. */
 .primary-card>.player{margin-top:16px}
 
-/* Feature menu and Bhagavad Gita Aarti */
-.menu-toggle{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--accent);font-size:30px;line-height:1;cursor:pointer}
-.topbar{gap:12px}
-.drawer-backdrop{position:fixed;inset:0;z-index:30;background:rgba(35,25,16,.38)}
-.side-menu{position:fixed;top:0;bottom:0;left:0;z-index:31;width:min(82vw,320px);padding:22px 17px;background:var(--surface);box-shadow:12px 0 36px rgba(45,31,18,.16);overflow-y:auto}
-.side-menu-heading{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 20px;border-bottom:1px solid var(--line)}
-.side-menu-heading h2{margin:0;font-size:22px}
-.drawer-close{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-size:25px;cursor:pointer}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:15px 13px;border:1px solid var(--line);border-radius:13px;background:#fffaf1;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+
+/* Native, keyboard-accessible feature drawer; works independently of app JavaScript. */
+.menu-drawer{position:static;flex:0 0 44px}
+.menu-toggle{display:grid;place-items:center;list-style:none;position:relative;z-index:42;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--accent);font-size:30px;line-height:1;cursor:pointer}
+.menu-toggle::-webkit-details-marker{display:none}
+.menu-drawer[open] .menu-toggle{background:var(--warm)}
+.menu-drawer[open]::before{content:"";position:fixed;inset:0;z-index:40;background:rgba(35,25,16,.38)}
+.side-menu{position:fixed;top:0;bottom:0;left:0;z-index:41;width:min(82vw,320px);padding:24px 17px;background:var(--surface);box-shadow:12px 0 36px rgba(45,31,18,.16);overflow-y:auto}
+.side-menu h2{margin:0;padding:5px 3px 20px;border-bottom:1px solid var(--line);font-size:22px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:15px 13px;border:1px solid var(--line);border-radius:13px;background:#fffaf1;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
 .menu-item span{font-size:20px}
-.aarti-view{margin:0 0 22px;padding:22px 18px;border:1px solid #ead8c0;border-radius:22px;background:linear-gradient(145deg,#fffaf0,#f4e7d2);box-shadow:0 12px 32px rgba(72,49,25,.06)}
-.aarti-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.aarti-heading h2{margin:0;font-size:21px}
-.aarti-heading .control-button{padding:8px 12px;font-size:13px}
-.aarti-lyrics{padding:18px 13px;border-radius:15px;background:#fffdf8;color:var(--ink);font-size:16px;line-height:2.15;white-space:pre-wrap;text-align:center}
-@media(max-width:390px){.aarti-heading{align-items:flex-start;flex-direction:column}.aarti-heading .control-button{width:100%}}
