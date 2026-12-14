@@ -7,13 +7,19 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="side-menu">+</button>
+      <details class="menu-drawer">
+        <summary class="menu-toggle" aria-label="मेन्यू खोलें">+</summary>
+        <nav class="side-menu" aria-label="मुख्य मेन्यू">
+          <h2>मेन्यू</h2>
+          <a class="menu-item" href="./aarti.html"><span aria-hidden="true">🪔</span> भगवद्गीता की आरती</a>
+        </nav>
+      </details>
       <a class="brand" href="./"><span class="brand-mark">ॐ</span><span><strong>गीतासाथी</strong><small>GitaSathi</small></span></a>
       <span class="offline-indicator" id="connection-status">ऑनलाइन</span>
     </header>
@@ -77,12 +83,7 @@
     </section>
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p><p class="made-with-love">Made with love, by Anant ❤️</p></footer>
   </main>
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="side-menu" id="side-menu" aria-label="मुख्य मेन्यू" hidden>
-    <div class="side-menu-heading"><h2>मेन्यू</h2><button class="drawer-close" id="drawer-close" type="button" aria-label="मेन्यू बंद करें">×</button></div>
-    <button class="menu-item" id="open-aarti" type="button"><span aria-hidden="true">🪔</span> भगवद्गीता की आरती</button>
-  </aside>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=16"></script>
+  <script type="module" src="./app.js?v=17"></script>
 </body>
 </html>
