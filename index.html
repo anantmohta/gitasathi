@@ -7,12 +7,13 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=15">
+  <link rel="stylesheet" href="./style.css?v=16">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="side-menu">+</button>
       <a class="brand" href="./"><span class="brand-mark">ॐ</span><span><strong>गीतासाथी</strong><small>GitaSathi</small></span></a>
       <span class="offline-indicator" id="connection-status">ऑनलाइन</span>
     </header>
@@ -20,7 +21,11 @@
       <p class="eyebrow">आपका स्वागत है</p><h1>नमस्ते!</h1>
       <p class="welcome-copy">अपना ग्रंथ और श्लोक चुनें। गीतासाथी उसे पढ़कर सुनाएगा।</p>
     </section>
-    <section class="primary-card">
+    <section class="aarti-view" id="aarti-view" hidden>
+      <div class="aarti-heading"><div><p class="eyebrow">भक्ति</p><h2>श्रीमद्भगवद्गीता की आरती</h2><p class="availability-note">मौलिक रचना</p></div><button class="control-button" id="back-to-reader" type="button">पाठ पर लौटें</button></div>
+      <div class="aarti-lyrics" id="aarti-lyrics" lang="hi"></div>
+    </section>
+    <section class="primary-card" id="reader-card">
       <p class="eyebrow">श्लोक चुनें</p><h2>पाठ का विवरण</h2>
       <span class="field-label" id="scripture-choice-label">ग्रंथ चुनें</span>
       <div class="scripture-buttons" role="group" aria-labelledby="scripture-choice-label">
@@ -65,7 +70,6 @@
       <p class="sanskrit-text" id="sanskrit-text" lang="sa"></p>
       <div class="translation-block"><p class="translation-label">हिन्दी अर्थ</p><p id="hindi-text" lang="hi"></p></div>
       <div class="translation-block"><p class="translation-label">English meaning</p><p id="english-text" lang="en"></p></div>
-v>
     </section>
     <section class="content-section">
       <div class="section-heading"><p class="eyebrow">सहायता</p><h2>कैसे उपयोग करें</h2></div>
@@ -73,7 +77,12 @@ v>
     </section>
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p><p class="made-with-love">Made with love, by Anant ❤️</p></footer>
   </main>
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="side-menu" id="side-menu" aria-label="मुख्य मेन्यू" hidden>
+    <div class="side-menu-heading"><h2>मेन्यू</h2><button class="drawer-close" id="drawer-close" type="button" aria-label="मेन्यू बंद करें">×</button></div>
+    <button class="menu-item" id="open-aarti" type="button"><span aria-hidden="true">🪔</span> भगवद्गीता की आरती</button>
+  </aside>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=15"></script>
+  <script type="module" src="./app.js?v=16"></script>
 </body>
 </html>
