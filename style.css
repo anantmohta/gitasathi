@@ -24,3 +24,9 @@
 .side-menu h2{margin:0;padding:5px 3px 20px;border-bottom:1px solid var(--line);font-size:22px}
 .menu-item{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:15px 13px;border:1px solid var(--line);border-radius:13px;background:#fffaf1;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
 .menu-item span{font-size:20px}
+
+.topbar{gap:12px}
+.aarti-view{margin:0 0 22px;padding:22px 18px;border:1px solid #ead8c0;border-radius:22px;background:linear-gradient(145deg,#fffaf0,#f4e7d2);box-shadow:0 12px 32px rgba(72,49,25,.06)}
+.aarti-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.aarti-heading h2{margin:0;font-size:21px}
+.aarti-lyrics{padding:18px 13px;border-radius:15px;background:#fffdf8;color:var(--ink);font-size:16px;line-height:2.15;white-space:pre-wrap;text-align:center}
