@@ -20,6 +20,13 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
   let paused = false;
   let retryTimer = null;
   let retryCount = 0;
+  let diagnostics = null;
+
+  function logDiagnostic(type, details = {}) {
+    if (!diagnostics) return;
+    diagnostics.events.push({ atMs: Math.round(performance.now() - diagnostics.startedAtMs), type, ...details });
+    if (diagnostics.events.length > 200) diagnostics.events.shift();
+  }
 
   const setState = next => {
     state = next;
@@ -59,21 +66,42 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
       setState("ended");
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(chunks[index]);
+    const chunkIndex = index;
+    const chunkText = chunks[chunkIndex];
+    const chunkLog = diagnostics?.chunks[chunkIndex];
+    const utterance = new SpeechSynthesisUtterance(chunkText);
     utterance.lang = LANGUAGE;
     utterance.voice = voice;
     utterance.rate = Number(getRate()) || 0.75;
-    utterance.onstart = () => { if (id === runId && !paused) setState("speaking"); };
+    utterance.onstart = () => {
+      if (chunkLog) chunkLog.started = true;
+      logDiagnostic("utterance-start", { chunk: chunkIndex + 1 });
+      if (id === runId && !paused) setState("speaking");
+    };
     utterance.onend = () => {
+      if (chunkLog) chunkLog.ended = true;
+      logDiagnostic("utterance-end", { chunk: chunkIndex + 1 });
       if (id !== runId || paused) return;
       index += 1;
       speakCurrent(id);
     };
     utterance.onerror = event => {
+      if (chunkLog) chunkLog.error = {
+        error: event.error || "unknown",
+        charIndex: Number.isFinite(event.charIndex) ? event.charIndex : null,
+        charLength: Number.isFinite(event.charLength) ? event.charLength : null
+      };
+      logDiagnostic("utterance-error", {
+        chunk: chunkIndex + 1,
+        error: event.error || "unknown",
+        charIndex: Number.isFinite(event.charIndex) ? event.charIndex : null,
+        charLength: Number.isFinite(event.charLength) ? event.charLength : null
+      });
       if (id !== runId || paused || event.error === "canceled" || event.error === "interrupted") return;
       setState("error");
       onVoiceStatus?.(false, `आवाज़ चलाने में समस्या: ${event.error || "unknown"}`);
     };
+    logDiagnostic("utterance-queued", { chunk: chunkIndex + 1, text: chunkText });
     synth.speak(utterance);
   }
 
@@ -85,6 +113,18 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
     runId += 1;
     synth.cancel();
     chunks = splitIntoChunks(text);
+    diagnostics = {
+      startedAt: new Date().toISOString(),
+      startedAtMs: performance.now(),
+      sourceText: String(text || ""),
+      normalizedText: String(text || "").replace(/\\s*\\|\\s*/g, " ").trim(),
+      language: LANGUAGE,
+      voice: voice ? { name: voice.name || "", lang: voice.lang || "" } : null,
+      rate: Number(getRate()) || 0.75,
+      chunks: chunks.map((chunk, chunkIndex) => ({ number: chunkIndex + 1, text: chunk, started: false, ended: false, error: null })),
+      events: []
+    };
+    logDiagnostic("play-requested", { chunkCount: chunks.length });
     index = 0;
     paused = false;
     if (!chunks.length) {
@@ -98,6 +138,7 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
   function pause() {
     if (state !== "speaking") return;
     paused = true;
+    logDiagnostic("pause-requested", { currentChunk: index + 1 });
     runId += 1;
     synth.cancel();
     setState("paused");
@@ -106,11 +147,13 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
   function resume() {
     if (!paused || !chunks.length) return;
     paused = false;
+    logDiagnostic("resume-requested", { currentChunk: index + 1 });
     runId += 1;
     speakCurrent(runId);
   }
 
   function stop() {
+    logDiagnostic("stop-requested", { currentChunk: index + 1 });
     runId += 1;
     paused = false;
     synth?.cancel();
@@ -129,5 +172,5 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshVoices(); });
     refreshVoices();
   }
-  return { play, pause, resume, stop, replay, refreshVoices, get state() { return state; } };
+  return { play, pause, resume, stop, replay, refreshVoices, getDiagnostics: () => diagnostics, get state() { return state; } };
 }
