@@ -1,5 +1,5 @@
 import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=16";
-import { createTTSPlayer } from "./js/tts.js?v=16";
+import { createTTSPlayer } from "./js/tts.js?v=19";
 import { registerServiceWorker } from "./js/pwa.js?v=16";
 
 const $ = selector => document.querySelector(selector);
@@ -81,6 +81,36 @@ async function runVoiceDiagnostics() {
     button.disabled = false;
   }
 }
+function showTTSDiagnostics() {
+  const output = $("#tts-diagnostics-result");
+  const report = player?.getDiagnostics();
+  if (!report) {
+    output.textContent = "अभी कोई playback diagnostic उपलब्ध नहीं है। पहले कोई श्लोक चलाएँ।";
+    return;
+  }
+  const profile = getDeviceProfile();
+  const safeReport = {
+    device: profile.operatingSystem,
+    browser: profile.browser,
+    online: navigator.onLine,
+    ...report,
+    durationMs: Math.round(performance.now() - report.startedAtMs)
+  };
+  output.textContent = JSON.stringify(safeReport, null, 2);
+}
+
+function copyTTSDiagnostics() {
+  const text = $("#tts-diagnostics-result").textContent;
+  if (!text) return;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("Playback diagnostics कॉपी हो गए।"))
+      .catch(() => showToast("Diagnostics कॉपी नहीं हो पाए। टेक्स्ट को manually select करें।"));
+  } else {
+    showToast("Diagnostics टेक्स्ट को manually select करके कॉपी करें।");
+  }
+}
+
 function updateConnectionStatus() {
   const online = navigator.onLine;
   $("#connection-status").textContent = online ? "ऑनलाइन" : "ऑफ़लाइन";
@@ -281,6 +311,8 @@ chapterInput.addEventListener("change", updateVerseLimit);
 $("#play-audio").addEventListener("click", () => currentVerse && player.play(currentVerse.sanskrit));
 $("#refresh-voice").addEventListener("click", () => player.refreshVoices());
 $("#run-voice-diagnostics").addEventListener("click", runVoiceDiagnostics);
+$("#show-tts-diagnostics").addEventListener("click", showTTSDiagnostics);
+$("#copy-tts-diagnostics").addEventListener("click", copyTTSDiagnostics);
 $("#pause-audio").addEventListener("click", () => player.pause());
 $("#resume-audio").addEventListener("click", () => player.resume());
 $("#replay-audio").addEventListener("click", () => currentVerse && player.replay());
