@@ -1,6 +1,6 @@
-import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=16";
+import { loadGitaDataset, loadBhagavataDataset, findGitaVerse, findBhagavataVerse } from "./js/scripture.js?v=19";
 import { createTTSPlayer } from "./js/tts.js?v=19";
-import { registerServiceWorker } from "./js/pwa.js?v=16";
+import { registerServiceWorker } from "./js/pwa.js?v=19";
 
 const $ = selector => document.querySelector(selector);
 const scriptureButtons = [...document.querySelectorAll("[data-scripture]")];
