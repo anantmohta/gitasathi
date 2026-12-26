@@ -117,7 +117,7 @@ export function createTTSPlayer({ getRate, onStateChange, onVoiceStatus }) {
       startedAt: new Date().toISOString(),
       startedAtMs: performance.now(),
       sourceText: String(text || ""),
-      normalizedText: String(text || "").replace(/\\s*\\|\\s*/g, " ").trim(),
+      normalizedText: String(text || "").replace(/\s*\|\s*/g, " ").trim(),
       language: LANGUAGE,
       voice: voice ? { name: voice.name || "", lang: voice.lang || "" } : null,
       rate: Number(getRate()) || 0.75,
