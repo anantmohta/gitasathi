@@ -30,3 +30,8 @@
 .aarti-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .aarti-heading h2{margin:0;font-size:21px}
 .aarti-lyrics{padding:18px 13px;border-radius:15px;background:#fffdf8;color:var(--ink);font-size:16px;line-height:2.15;white-space:pre-wrap;text-align:center}
+
+.tts-diagnostics{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tts-diagnostics summary{color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.tts-diagnostics-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.tts-diagnostics-actions .control-button{min-width:0;padding:8px;font-size:13px}
