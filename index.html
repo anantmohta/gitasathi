@@ -7,7 +7,7 @@
   <meta name="description" content="गीतासाथी — संस्कृत श्लोक पढ़ें और सुनें।">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=19">
   <title>गीतासाथी | GitaSathi</title>
 </head>
 <body>
@@ -68,6 +68,14 @@
             <pre id="voice-diagnostics-result" class="voice-diagnostics-result" role="status" aria-live="polite" hidden></pre>
           </div>
         </div>
+        <details class="tts-diagnostics">
+          <summary>पिछले पाठ की जाँच</summary>
+          <div class="tts-diagnostics-actions">
+            <button class="control-button" id="show-tts-diagnostics" type="button">Diagnostics दिखाएँ</button>
+            <button class="control-button" id="copy-tts-diagnostics" type="button">कॉपी करें</button>
+          </div>
+          <pre id="tts-diagnostics-result" class="voice-diagnostics-result" aria-live="polite">कोई playback diagnostics उपलब्ध नहीं हैं।</pre>
+        </details>
       </div>
       <p class="availability-note" id="data-status" role="status">पहले ऊपर दिए गए दो ग्रंथों में से एक चुनें।</p>
     </section>
@@ -84,6 +92,6 @@
     <footer class="app-footer"><p>सरल पाठ · स्पष्ट अर्थ · सहज उच्चारण</p><p class="network-note">पहली बार श्लोक लोड करने के लिए इंटरनेट आवश्यक है।</p><p class="made-with-love">Made with love, by Anant ❤️</p></footer>
   </main>
   <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./app.js?v=18"></script>
+  <script type="module" src="./app.js?v=19"></script>
 </body>
 </html>
